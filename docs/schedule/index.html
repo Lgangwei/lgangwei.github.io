@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="theme-color" content="#101116"><meta name="description" content="个人量化看板、日程、课程与资料。">
+  <meta name="robots" content="noindex,nofollow,noarchive"><script src="./bootstrap.js"></script>
+  <title>Steven · Schedule</title>
+  <link rel="icon" href="icon.svg?v=phone-v1" type="image/svg+xml"><link rel="stylesheet" href="quant-dashboard.css?v=phone-v1"><link rel="stylesheet" href="style.css?v=phone-v1">
+  <link rel="apple-touch-icon" href="./touch.png"><link rel="stylesheet" href="phone.css">
+</head>
+<body>
+<section id="unlock-screen" class="unlock-screen" aria-labelledby="unlock-title">
+  <div class="unlock-layout">
+    <div class="brand"><img src="icon.svg?v=phone-v1" alt="Steven" width="94" height="37"><i aria-hidden="true"></i><span>Schedule</span></div>
+    <div class="unlock-card">
+      <div class="gate-date"><span data-leaf-month></span> <span data-leaf-day></span>, <span data-leaf-year></span><time data-leaf-clock></time></div>
+            <svg class="pair-graphic" viewBox="0 0 340 80" fill="none" aria-hidden="true">
+        <g stroke="#595765" stroke-width="1"><path d="M2 54H338M2 62v5m28-5v5m28-5v5m28-5v5m28-5v5m28-5v5m28-5v5m28-5v5m28-5v5m28-5v5m28-5v5m28-5v5m28-5v5"/></g>
+        <path d="M2 54H40C68 54 72 30 96 30S119 54 146 54H158C190 54 196 12 227 12S270 54 301 54H338" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="96" cy="30" r="3.5" fill="#17171d" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M227 12v43" stroke="#bda7ff88" stroke-dasharray="2 4"/>
+        <circle cx="227" cy="12" r="11" fill="#cbbaff22"/><circle cx="227" cy="12" r="4.5" fill="#d2bcff"/>
+      </svg>
+      <h1 id="unlock-title">正在检查配对</h1>
+      <p id="pair-info" role="status">正在读取当前浏览器的配对信息…</p>
+      <form id="unlock-form" hidden><label for="unlock-code">日程口令</label>
+        <input type="password" id="unlock-code" autocomplete="off" inputmode="numeric" required maxlength="1024" spellcheck="false">
+        <button id="unlock-button" type="submit">解锁日程</button>
+        <p id="unlock-error" role="alert" aria-live="polite"></p>
+      </form>
+      <a id="retry-pair" href="./" hidden>重新检查本机配对</a>
+      <div class="pair-bottom"><span>双层加密 · 香港时间</span><button type="button" id="forget-device" hidden>取消本机配对</button></div>
+    </div>
+  </div>
+</section>
+<noscript>请启用 JavaScript 以在本机解密资料。</noscript>
+<div class="app-shell" hidden>
+  <header class="topbar">
+    <a class="brand" href="#quant" aria-label="Steven Schedule 首页"><img src="icon.svg?v=phone-v1" alt="Steven" width="94" height="37"><i aria-hidden="true"></i><span>Schedule</span></a>
+    <nav class="main-nav" aria-label="主导航">
+      <button data-page="quant" class="nav-item active"><span data-icon="grid"></span>量化看板</button>
+      <button data-page="overview" class="nav-item"><span data-icon="calendar"></span>日程总览</button>
+      <button data-page="deadlines" class="nav-item"><span data-icon="flag"></span>考试与截止<span id="deadline-nav-count" class="nav-count"></span></button>
+    </nav>
+    <div class="topbar-actions">
+        <button type="button" class="button secondary" id="quick-open" title="快速查找" aria-label="快速查找"><span data-icon="search"></span><span>快速查找</span><kbd>⌘ K</kbd></button>
+        <button id="export-button" class="button secondary" aria-label="导出日历" title="导出日历"><span data-icon="download"></span><span class="export-label">导出日历</span></button>
+        <button id="topbar-data" class="button secondary icon-only" type="button" aria-label="数据与备份" title="数据与备份"><span data-icon="database"></span></button>
+        <button id="lock-button" class="button secondary icon-only" aria-label="锁定日程" title="锁定日程"><span data-icon="lock"></span></button>
+        <button id="add-button" class="button primary"><span data-icon="plus"></span>添加事项</button>
+    </div>
+  </header>
+  <aside class="sidebar" id="sidebar" aria-label="日历与资料">
+    <section id="today-panel" aria-label="香港时间">
+      <div><time id="today-clock"></time><span class="zone">HKT</span></div>
+      <p id="today-label"></p>
+      <button type="button" id="mini-toggle" class="icon-button" aria-expanded="false" aria-controls="month-tray" aria-label="月历" title="月历"><span data-icon="calendar"></span></button>
+    </section>
+    <div class="mini-calendar" id="month-tray" hidden><div class="mini-header"><strong id="mini-month"></strong><div><button id="mini-prev" class="icon-button" aria-label="上一个月"><span data-icon="chevron-left"></span></button><button id="mini-next" class="icon-button" aria-label="下一个月"><span data-icon="chevron-right"></span></button></div></div><div class="mini-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="mini-days" class="mini-days"></div></div>
+      <section id="home-reviews" hidden></section><details id="home-paper-reading" hidden></details>
+<nav class="secondary-nav" aria-label="更多页面">
+      <button data-page="courses" class="nav-item"><span data-icon="book"></span>我的课程</button>
+      <button data-page="hub" class="nav-item"><span data-icon="database"></span>个人中心</button>
+      <button data-page="completed" class="nav-item"><span data-icon="check-circle"></span>已完成</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div id="daily-progress"></div>
+      <button id="data-button" class="data-button"><span data-icon="database"></span>数据与备份<span data-icon="chevron-right"></span></button>
+    </div>
+  </aside>
+  <div class="main-shell">
+    <main id="main-content">
+      <header class="page-heading"><h1 id="page-title">日程总览</h1><p id="page-subtitle"></p></header>
+      <section id="metrics" class="metrics" aria-label="日程重点" hidden></section>
+      <section class="focus-spread" id="focus-spread" aria-label="交互日程">
+        <div class="ribbon-hero" id="ribbon-hero">
+          <header class="ribbon-heading"><div><p id="ribbon-day-label" class="ribbon-day-label"></p><h2 id="ribbon-date" tabindex="-1">今天</h2></div><button id="ribbon-today" type="button" class="ribbon-today">回到今天</button></header>
+          <div id="ribbon-week" class="ribbon-week" role="group" aria-label="选择七天内的日期"></div>
+          <div class="ribbon-stage">
+            <div class="ribbon-scene" id="ribbon-scene">
+              <canvas id="ribbon-canvas" aria-hidden="true"></canvas>
+              <div class="ribbon-scrub" id="ribbon-scrub" aria-hidden="true"></div>
+              <div class="ribbon-readout"><p class="ribbon-caption">浏览时间 · 香港</p><time id="ribbon-time" class="ribbon-time">—</time><p id="ribbon-event" class="ribbon-event"></p></div>
+              <div class="ribbon-controls" id="ribbon-controls">
+                <div class="ribbon-track-label"><label for="ribbon-slider">时间轴</label><span id="ribbon-track-hint">拖动查看事项</span></div>
+                <div class="ribbon-track"><div id="ribbon-ticks" class="ribbon-ticks" aria-hidden="true"></div><input id="ribbon-slider" type="range" min="0" max="1439" step="1" value="0"></div>
+                <div id="ribbon-scale" class="ribbon-scale" aria-hidden="true"></div>
+              </div>
+            </div>
+            <section class="ribbon-agenda" aria-labelledby="ribbon-agenda-title">
+              <header class="ribbon-agenda-heading"><h3 id="ribbon-agenda-title">当天安排</h3><span id="ribbon-count"></span></header>
+              <div id="ribbon-list" class="ribbon-list"></div>
+              <div id="ribbon-detail" class="ribbon-detail">
+                <div id="ribbon-detail-copy" class="ribbon-detail-copy" aria-live="polite"><p id="ribbon-meta" class="ribbon-meta"></p><h4 id="ribbon-title"></h4><p id="ribbon-note" class="ribbon-note"></p></div>
+                <div class="ribbon-actions"><button id="ribbon-edit" type="button" class="button primary">查看或编辑</button><button id="ribbon-done" type="button" class="button secondary">标记完成</button></div>
+              </div>
+              <div id="ribbon-empty" class="ribbon-empty" hidden><p>这一天暂无符合条件的事项。</p><button id="ribbon-add" type="button" class="button secondary">添加事项</button></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <div class="filter-bar"><div class="category-chips" id="category-chips" aria-label="事项类型"></div><label class="search-box"><span data-icon="search"></span><input id="search" type="search" placeholder="搜索课程、事项或地点" aria-label="搜索课程、事项或地点"></label></div>
+      <section id="quant-page" class="page-view"><div id="quant-dashboard"></div></section>
+      <section id="overview-page" class="page-view" hidden>
+        <div class="calendar-panel"><div class="calendar-toolbar"><div class="range-nav"><button class="icon-button" id="range-prev" aria-label="前七天"><span data-icon="chevron-left"></span></button><button class="icon-button" id="range-next" aria-label="后七天"><span data-icon="chevron-right"></span></button><h2 id="range-title"></h2><button class="today-button" id="today-button">今天</button></div><div class="view-switch" aria-label="日程显示方式"><button data-mode="week" class="active"><span data-icon="calendar"></span>周视图</button><button data-mode="list"><span data-icon="list"></span>列表</button></div></div><div id="calendar-content"></div><div class="calendar-foot"><span><span class="tiny-dot"></span> 所有时间均为香港时间</span><label><input id="show-optional" type="checkbox">显示可选活动</label></div></div>
+        <div class="bottom-grid"><section class="panel"><div class="panel-heading"><h2><span class="section-icon" data-icon="flag"></span>近期截止</h2><button class="text-button" data-goto="deadlines">查看全部</button></div><div id="upcoming-deadlines"></div></section><section class="panel attention-panel"><div class="panel-heading"><h2><span class="section-icon" data-icon="alert"></span>待确认事项</h2><span id="attention-count" class="muted"></span></div><div id="attention-list"></div></section></div>
+              </section>
+      <section id="deadlines-page" class="page-view" hidden>
+        <div class="panel"><div class="panel-heading"><h2><span class="section-icon" data-icon="flag"></span>待办与待定</h2><span id="current-deadline-count" class="muted"></span></div><div id="all-deadlines"></div></div>
+        <details id="past-deadlines" class="panel past-deadlines" hidden>
+          <summary><span data-icon="clock"></span><span>历史安排</span><span id="past-deadline-count" class="muted"></span><span data-icon="chevron-right" class="paper-chevron"></span></summary>
+          <div id="past-deadline-list"></div>
+        </details>
+      </section>
+      <section id="courses-page" class="page-view" hidden><div id="course-grid" class="course-grid"></div></section>
+      <section id="completed-page" class="page-view" hidden><div class="panel"><div class="panel-heading"><h2>完成记录</h2><span class="muted">仅展示已完成的日程条目</span></div><div id="completed-list"></div></div></section>
+      <section id="hub-page" class="page-view" hidden>
+        <div id="hub-profile" class="hub-profile"></div>
+        <div class="hub-guidance"><div><h2>账号与密码</h2><p>账号和登录入口保存在这里。密码请在 Apple「密码」App 中查看。</p></div><span class="hub-guidance-mark" data-icon="lock"></span></div>
+        <div class="hub-toolbar"><div id="hub-filters" class="hub-filters" aria-label="资料分类"></div><span id="hub-result-count"></span></div>
+        <div id="hub-grid" class="hub-grid"></div>
+        <p class="hub-local-note">手动编辑仅在当前浏览器加密保存。要在其他设备使用，请导出加密备份。</p>
+      </section>
+      <footer class="source-note"><span data-icon="refresh"></span><span id="source-note-text"></span><button id="source-details">数据与来源</button></footer>
+    </main>
+  </div>
+</div>
+<dialog id="quick-dialog" aria-labelledby="quick-title">
+  <header class="quick-head"><span data-icon="search"></span>
+    <label for="quick-input" id="quick-title">快速查找</label>
+    <input id="quick-input" type="search" placeholder="查找日程、复习资料或论文" autocomplete="off" maxlength="160">
+    <button type="button" aria-label="关闭" class="icon-button dialog-close"><span data-icon="x"></span></button>
+  </header>
+  <div id="quick-results"></div>
+</dialog>
+<dialog id="event-dialog" class="event-dialog"><form id="event-form"><div class="dialog-heading"><div><h2 id="event-dialog-title">添加事项</h2></div><button type="button" class="icon-button dialog-close" aria-label="关闭"><span data-icon="x"></span></button></div><input type="hidden" id="event-id"><label class="field">事项名称<input id="event-title" required maxlength="160" placeholder="例如：完成 Robotics 项目报告"></label><div class="form-row"><label class="field">类型<select id="event-category"><option value="personal">个人</option><option value="course">课程</option><option value="exam">考试</option><option value="assignment">作业</option><option value="meeting">组会</option><option value="activity">活动</option></select></label><label class="field">确认状态<select id="event-state"><option value="confirmed">已确认</option><option value="pending">待确认</option><option value="suggested">建议安排</option></select></label></div><div class="form-row"><label class="field">日期<input id="event-date" type="date"></label><label class="field">重复<select id="event-repeat"><option value="none">不重复</option><option value="weekly">每周重复</option></select></label></div><div class="form-row"><label class="field">开始时间<input id="event-start" type="time"></label><label class="field">结束时间<input id="event-end" type="time"></label></div><div class="form-checks"><label><input type="checkbox" id="event-deadline">这是一个截止事项</label><label><input type="checkbox" id="event-time-pending">具体时间待定</label></div><label class="field">地点<input id="event-location" maxlength="300" placeholder="地点、会议号或线上链接"></label><label class="field">备注<textarea id="event-notes" rows="3" maxlength="4000" placeholder="需要准备什么、注意哪些事"></textarea></label><div class="event-source" id="event-source"></div><p class="form-error" id="event-error" role="alert"></p><div class="dialog-actions"><button type="button" id="event-delete" class="button danger">移除本次事项</button><button type="button" id="event-complete" class="button secondary">标记完成</button><button type="submit" class="button primary">保存事项</button></div><p class="storage-hint">手动修改在当前浏览器加密保存；换设备可导出备份后导入。</p></form></dialog>
+<dialog id="hub-dialog" class="hub-dialog"><form id="hub-form"><div class="dialog-heading"><div><h2 id="hub-dialog-title">添加个人资料</h2></div><button type="button" class="icon-button dialog-close" aria-label="关闭"><span data-icon="x"></span></button></div>
+<label class="field">名称<input id="hub-title" required maxlength="120" placeholder="例如：学校邮箱"></label>
+<div class="form-row"><label class="field">分类<select id="hub-section"></select></label><label class="field">确认状态<select id="hub-state"><option value="confirmed">已确认</option><option value="pending">待确认</option><option value="suggested">建议</option></select></label></div>
+<label class="field">状态说明<input id="hub-status" maxlength="80" placeholder="例如：账户已开通／等待审批"></label>
+<label class="field">简短说明<input id="hub-summary" maxlength="500"></label>
+<label class="field">账号／用户名<input id="hub-account" maxlength="500" autocomplete="off" placeholder="只填账号；登录密码保存在 Apple「密码」App"></label>
+<label class="field">平台入口<input id="hub-url" type="url" maxlength="1000" placeholder="请输入完整网址"></label>
+<label class="field">补充资料（每行“名称：内容”）<textarea id="hub-fields" rows="5" maxlength="12000" placeholder="用途：学校通知和课程邮件"></textarea></label>
+<label class="field">备注<textarea id="hub-notes" rows="3" maxlength="3000"></textarea></label>
+<p class="form-error" id="hub-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button secondary dialog-close">取消</button><button type="submit" class="button primary">保存到当前浏览器</button></div><p class="storage-hint">此处不填写密码、验证码、令牌或密钥。手动资料仅在当前浏览器保存。</p></form></dialog>
+<dialog id="data-dialog"><div class="dialog-heading"><div><h2>数据与备份</h2></div><button class="icon-button dialog-close" aria-label="关闭"><span data-icon="x"></span></button></div><div class="data-copy"><label class="form-checks"><input type="checkbox" id="motion-check">页面切换动效</label><p id="data-summary"></p><div class="info-block"><strong>日程与个人资料来源</strong><p>此设备显示加密日程快照。私人档案、原始邮件、资料库和电脑本地记录留在 Mac 上。</p><p>手动修改只保存在当前浏览器。更换设备或清理网站数据前，请先导出加密备份。</p></div><label class="field backup-field">备份口令<input id="backup-passphrase" type="password" maxlength="1024" autocomplete="new-password" placeholder="导出时至少 12 个字符"></label><p class="form-error" id="backup-error" role="alert"></p><div class="data-actions"><button id="reload-data" class="button secondary"><span data-icon="refresh"></span>重新载入网页数据</button><button id="backup-button" class="button secondary"><span data-icon="download"></span>导出加密备份</button><button id="import-button" class="button secondary"><span data-icon="upload"></span>导入备份 JSON</button><button id="retry-import" class="button secondary" hidden>重试导入</button></div><input id="import-file" type="file" accept="application/json,.json" hidden><div id="coverage-details" class="coverage-details"></div></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js?v=phone-v1"></script>
+</body></html>
